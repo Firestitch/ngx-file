@@ -52,6 +52,7 @@ export class FsFilePreviewComponent implements OnInit, OnChanges {
   }
 
   @Input() public showFilename = true;
+  @Input() public disabled = false;
   @Input() public previewWidth: number = 150;
   @Input() public previewHeight: number = 150;
   @Input() public file: FsFile;
@@ -99,7 +100,7 @@ export class FsFilePreviewComponent implements OnInit, OnChanges {
   }
 
   public updateActionVisibility() {
-    this.actionsComponent.updateActionVisibility();
+    this.actionsComponent?.updateActionVisibility();
     this._cdRef.markForCheck();
   }
 

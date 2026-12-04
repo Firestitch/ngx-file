@@ -48,12 +48,13 @@
         <fs-file-preview
             class="preview"
             [file]="file"
+            [disabled]="disabled"
             [actions]="actions"
             [showActionOn]="showActionOn"
             [showFilename]="showFilename"
             [previewHeight]="previewHeight"
             [previewWidth]="previewWidth">
-          @if (allowRemove && !disabled) {
+          @if (allowRemove) {
             <ng-template
               fs-file-preview-action
               placement="bottom-left"
@@ -62,7 +63,7 @@
               (click)="removeFile($event)">
             </ng-template>
           }
-          @if (showReuploadAction && allowReupload && !disabled) {
+          @if (showReuploadAction && allowReupload) {
             <ng-template
               fs-file-preview-action
               placement="bottom-right"

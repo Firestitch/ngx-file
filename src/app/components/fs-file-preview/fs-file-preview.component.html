@@ -40,11 +40,13 @@
     </div>
   }
   <!-- Non image container -->
-  <fs-file-actions
-    [actions]="actions"
-    [showActionOn]="showActionOn"
-    [file]="file">
-  </fs-file-actions>
+  @if (!disabled) {
+    <fs-file-actions
+      [actions]="actions"
+      [showActionOn]="showActionOn"
+      [file]="file">
+    </fs-file-actions>
+  }
   <div class="spinner">
     @if (file?.progress) {
       <mat-spinner [diameter]="50"></mat-spinner>
