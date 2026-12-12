@@ -1,0 +1,5 @@
+// Material's gap between dialog buttons only reaches buttons that are direct siblings
+:host {
+  display: flex;
+  margin-left: 8px;
+}

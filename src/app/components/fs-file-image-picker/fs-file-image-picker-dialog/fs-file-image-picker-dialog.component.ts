@@ -4,7 +4,9 @@ import { FsFile } from '../../../models/fs-file';
 import { MAT_DIALOG_DATA, MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose } from '@angular/material/dialog';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { FsLabelModule } from '@firestitch/label';
-import { MatButton, MatAnchor } from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
+
+import { FsFileImagePickerReverseLinkComponent } from '../fs-file-image-picker-reverse-link/fs-file-image-picker-reverse-link.component';
 
 
 @Component({
@@ -20,7 +22,7 @@ import { MatButton, MatAnchor } from '@angular/material/button';
         MatDialogActions,
         MatButton,
         MatDialogClose,
-        MatAnchor,
+        FsFileImagePickerReverseLinkComponent,
     ],
 })
 export class FsFileImagePickerDialogComponent {
