@@ -61,6 +61,13 @@ export class FsFilePreviewComponent implements OnInit, OnChanges {
   @Input() public showActionOn: 'hover' | 'always' = 'always';
 
   public loaded = false;
+  /**
+   * The image is not there to show: its url failed to load, or it is a 1x1
+   * pixel, the blank stand-in a server sends for an image it has not made. The
+   * preview then shows an outlined image icon, so it still reads as a picture
+   * to pick, never as empty space.
+   */
+  public missing = false;
   public iconDim = 100;
   public extensionFontSize = 20;
 
@@ -88,15 +95,19 @@ export class FsFilePreviewComponent implements OnInit, OnChanges {
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes.file) {
       this.loaded = false;
+      this.missing = false;
     }
   }
 
-  public previewLoaded() {
+  public previewLoaded(event: Event) {
+    const img = event.target as HTMLImageElement;
     this.loaded = true;
+    this.missing = img.naturalWidth <= 1 && img.naturalHeight <= 1;
   }
 
   public previewError() {
     this.loaded = true;
+    this.missing = true;
   }
 
   public updateActionVisibility() {

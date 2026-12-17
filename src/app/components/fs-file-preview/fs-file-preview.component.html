@@ -5,15 +5,23 @@
     [ngClass]="{ 
       'type-image': typeImage,
       'loaded': loaded,
+      'missing': missing,
     }">
   <!-- Image container -->
   @if (typeImage) {
     <img
       [src]="file | fsFileSrc | async"
-      (load)="previewLoaded()"
+      (load)="previewLoaded($event)"
       (error)="previewError()">
     @if (!loaded) {
       <mat-spinner [diameter]="50"></mat-spinner>
+    }
+    @if (missing) {
+      <mat-icon
+        class="missing-icon"
+        [style.transform]="'scale(' + previewWidth / 50 + ')'">
+        image
+      </mat-icon>
     }
   } @else {
     <div class="file-details">

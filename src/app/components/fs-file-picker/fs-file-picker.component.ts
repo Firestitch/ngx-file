@@ -58,6 +58,9 @@ export class FsFilePickerComponent
   extends FsFileDragBaseComponent
   implements OnInit, ControlValueAccessor, AsyncValidator, OnDestroy {
 
+  @ViewChild(FsFileComponent)
+  private _fsFile: FsFileComponent;
+
   @ViewChild('fileInput')
   public fileInput: any;
 
@@ -205,6 +208,13 @@ export class FsFilePickerComponent
     this.onChange(null);
     this._cdRef.markForCheck();
     this.error.emit(error);
+  }
+
+  /** Opens the file chooser, as a click on the picker does */
+  public browse(): void {
+    if (!this.disabled) {
+      this._fsFile?.fileInput.nativeElement.click();
+    }
   }
 
   public selectFile(fsFile: FsFile) {

@@ -79,6 +79,21 @@ $desktop-width-min: 992px;
         opacity: 1;
       }
     }
+
+    // No picture to show: a soft grey gradient tile with a white image icon,
+    // which reads as a picture on a light page and on a white card alike.
+    // --fs-file-preview-missing-color and -missing-icon-color restyle it.
+    &.missing {
+      background: var(--fs-file-preview-missing-color, linear-gradient(135deg, #b9bdc3, #959ba1));
+
+      img {
+        display: none;
+      }
+
+      .missing-icon {
+        color: var(--fs-file-preview-missing-icon-color, #fff);
+      }
+    }
   }
 
   fs-file-actions {

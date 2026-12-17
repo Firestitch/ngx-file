@@ -13,7 +13,7 @@ export { FsFileHintDirective } from './app/directives/fs-file-hint.directive';
 export { FsFileLabelDirective } from './app/directives/fs-file-label.directive';
 export { FsFilePreviewActionDirective } from './app/directives/fs-file-preview-action.directive';
 
-export { FsFilePickerSelectDirective } from './app/directives';
+export { FsFileImagePickerEditDirective, FsFilePickerSelectDirective } from './app/directives';
 
 export { FileClickHandler, FileClickInterceptor, FileProcessor } from './app/classes';
 export { FS_FILE_CLICK_INTERCEPTOR } from './app/injectors';

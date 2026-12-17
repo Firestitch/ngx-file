@@ -1,3 +1,7 @@
+<div
+    class="frame"
+    [style.width.px]="previewDiameter"
+    [style.height.px]="previewDiameter">
 <fs-file-picker
     (select)="selectFile($event)"
     (error)="error.emit($event)"
@@ -10,7 +14,7 @@
     [imageQuality]="imageQuality"
     [previewHeight]="previewDiameter"
     [previewWidth]="previewDiameter"
-    [showReuploadAction]="showReuploadAction"
+    [showReuploadAction]="showReuploadAction && !hasEdit"
     [actions]="actions"
     [uploadIcon]="'photo_camera'"
     [accept]="'image/*'"
@@ -29,7 +33,7 @@
           [actions]="actions"
           [showActionOn]="showActionOn"
           [file]="file">
-        @if (showUploadAction && !disabled) {
+        @if (showUploadAction && !disabled && !hasEdit) {
           <ng-template
             fs-file-action
             placement="bottom-right"
@@ -40,3 +44,9 @@
     </div>
   </ng-template>
 </fs-file-picker>
+  @if (hasEdit) {
+    <div class="edit">
+      <ng-content select="[fsFileImagePickerEdit]"></ng-content>
+    </div>
+  }
+</div>

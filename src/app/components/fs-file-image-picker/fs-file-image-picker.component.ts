@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, ContentChildren, EventEmitter, HostBinding, Input, Output, QueryList, TemplateRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, ContentChildren, EventEmitter, HostBinding, Input, Output, QueryList, TemplateRef, ViewChild, inject } from '@angular/core';
 
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 
-import { FsFileHintDirective, FsFileLabelDirective, FsFilePreviewActionDirective } from '../../directives';
+import { FsFileHintDirective, FsFileImagePickerEditDirective, FsFileLabelDirective, FsFilePreviewActionDirective } from '../../directives';
 import { FsFilePickerSelectDirective } from '../../directives/fs-file-picker-select.directive';
 import { FsFilePreviewActionDirective as FsFilePreviewActionDirective_1 } from '../../directives/fs-file-preview-action.directive';
 import { FsFile } from '../../models/fs-file';
@@ -34,6 +34,10 @@ export class FsFileImagePickerComponent {
 
   @ContentChild(FsFileHintDirective, { read: TemplateRef })
   public hintTemplate: TemplateRef<any>;
+
+  /** The app's edit control, set in a cutout at the bottom-right edge in place of the camera */
+  @ContentChild(FsFileImagePickerEditDirective)
+  public editDirective: FsFileImagePickerEditDirective;
 
   @ContentChildren(FsFilePreviewActionDirective)
   public set actionDirectives(actionDirectives: QueryList<FsFilePreviewActionDirective>) {
@@ -85,6 +89,20 @@ export class FsFileImagePickerComponent {
     return this._file;
   }
 
+  @ViewChild(FsFilePickerComponent)
+  private _filePicker: FsFilePickerComponent;
+
+  @HostBinding('class.fs-file-image-picker-has-edit')
+  public get hasEdit(): boolean {
+    return !!this.editDirective;
+  }
+
+  /** The edit control and its cutout are sized from the diameter */
+  @HostBinding('style.--fs-file-image-picker-diameter')
+  public get diameterStyle(): string {
+    return `${this.previewDiameter}px`;
+  }
+
   @HostBinding('class.fs-file-image-picker-border')
   public get _border(): boolean {
     return this.border;
@@ -102,6 +120,11 @@ export class FsFileImagePickerComponent {
     setTimeout(() => {
       this.select.emit(file);
     });    
+  }
+
+  /** Opens the file chooser: what an edit menu's "Upload image" entry calls */
+  public browse(): void {
+    this._filePicker?.browse();
   }
 
   public cancel(): void {

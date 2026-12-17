@@ -22,7 +22,7 @@ import { FsFilePickerComponent } from './components/fs-file-picker/fs-file-picke
 import { FsFilePreviewComponent } from './components/fs-file-preview/fs-file-preview.component';
 import { FsFilePreviewsComponent } from './components/fs-file-previews/fs-file-previews.component';
 import { FsFileComponent } from './components/fs-file/fs-file.component';
-import { FsFilePickerSelectDirective } from './directives';
+import { FsFileImagePickerEditDirective, FsFilePickerSelectDirective } from './directives';
 import { FsFileHintDirective } from './directives/fs-file-hint.directive';
 import { FsFileLabelDirective } from './directives/fs-file-label.directive';
 import { FsFilePreviewActionDirective } from './directives/fs-file-preview-action.directive';
@@ -57,6 +57,7 @@ import { FilePreviewMapFilePipe, FsFileSrcPipe } from './pipes';
         FsFileSrcPipe,
         FilePreviewMapFilePipe,
         FsFilePickerSelectDirective,
+        FsFileImagePickerEditDirective,
         FsFileActionsComponent,
     ],
     exports: [
@@ -69,6 +70,7 @@ import { FilePreviewMapFilePipe, FsFileSrcPipe } from './pipes';
         FsFileHintDirective,
         FsFileLabelDirective,
         FsFilePickerSelectDirective,
+        FsFileImagePickerEditDirective,
         FsFileSrcPipe,
         FsFileActionsComponent,
     ],
