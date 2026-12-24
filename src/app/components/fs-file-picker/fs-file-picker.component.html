@@ -27,6 +27,7 @@
       [accept]="accept"
       (select)="selectFile($event)"
       (declined)="declined()"
+      (canceled)="canceled()"
       (error)="errored($event)"
       (beforeProcessing)="beforeProcessing()"
       [minWidth]="minWidth"
@@ -34,6 +35,7 @@
       [imageWidth]="imageWidth"
       [imageHeight]="imageHeight"
       [imageQuality]="imageQuality"
+      [imageTransform]="imageTransform"
       [disabled]="disabled"
       [multiple]="multiple">
     <div

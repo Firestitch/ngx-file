@@ -11,6 +11,7 @@ import { FilePickerMinDimensionsComponent } from './components/file-picker-min-d
 import { ImageFileManipulationComponent } from './components/image-file-manipulation/image-file-manipulation.component';
 import { FilePickerExistingFileComponent } from './components/file-picker-existing-file/file-picker-existing-file.component';
 import { FileImagePickerComponent } from './components/file-image-picker/file-image-picker.component';
+import { FileImagePickerCropComponent } from './components/file-image-picker-crop/file-image-picker-crop.component';
 import { FilePreviewComponent } from './components/file-preview/file-preview.component';
 
 @Component({
@@ -27,6 +28,7 @@ import { FilePreviewComponent } from './components/file-preview/file-preview.com
         ImageFileManipulationComponent,
         FilePickerExistingFileComponent,
         FileImagePickerComponent,
+        FileImagePickerCropComponent,
         FilePreviewComponent,
     ],
 })

@@ -3,6 +3,8 @@ import { FsFileProcessConfig } from '../interfaces';
 
 export class FileProcessConfig {
 
+  public transform: FsFileProcessConfig['transform'];
+
   private _maxWidth: number;
   private _maxHeight: number;
   private _quality: number = 1;
@@ -18,6 +20,7 @@ export class FileProcessConfig {
     this.orientate = config.orientate ?? true;
     this.minWidth = config.minWidth;
     this.minHeight = config.minHeight;
+    this.transform = config.transform;
   }
 
   public set maxWidth(value) {

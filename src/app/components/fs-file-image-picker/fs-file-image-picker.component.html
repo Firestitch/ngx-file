@@ -12,9 +12,10 @@
     [imageWidth]="imageWidth"
     [imageHeight]="imageHeight"
     [imageQuality]="imageQuality"
+    [imageTransform]="crop ? cropSelected : null"
     [previewHeight]="previewDiameter"
     [previewWidth]="previewDiameter"
-    [showReuploadAction]="showReuploadAction && !hasEdit"
+    [showReuploadAction]="false"
     [actions]="actions"
     [uploadIcon]="'photo_camera'"
     [accept]="'image/*'"
@@ -29,24 +30,29 @@
           [style.transform]="'scale(' + previewDiameter/50 + ')'">
         image
       </mat-icon>
-      <fs-file-actions
-          [actions]="actions"
-          [showActionOn]="showActionOn"
-          [file]="file">
-        @if (showUploadAction && !disabled && !hasEdit) {
-          <ng-template
-            fs-file-action
-            placement="bottom-right"
-            [icon]="'photo_camera'">
-          </ng-template>
-        }
-      </fs-file-actions>
     </div>
+    <fs-file-actions
+        class="placeholder-actions"
+        [actions]="actions"
+        [showActionOn]="showActionOn"
+        [file]="file">
+    </fs-file-actions>
   </ng-template>
 </fs-file-picker>
   @if (hasEdit) {
     <div class="edit">
       <ng-content select="[fsFileImagePickerEdit]"></ng-content>
+      @if (!editDirective) {
+        <button
+            type="button"
+            data-fs-part="edit"
+            [attr.aria-label]="canCrop ? 'Edit image' : 'Upload image'"
+            (click)="canCrop ? editCrop() : browse()">
+          <mat-icon>
+            {{ canCrop ? 'edit' : 'photo_camera' }}
+          </mat-icon>
+        </button>
+      }
     </div>
   }
 </div>

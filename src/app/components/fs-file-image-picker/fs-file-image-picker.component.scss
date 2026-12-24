@@ -1,5 +1,3 @@
-@use '@firestitch/style/variables' as variables;
-
 :host {
   ::ng-deep {
     .wrap {
@@ -24,34 +22,26 @@
   }
 }
 
-// The border only ever applies to the unselected placeholder, and only when
-// the `border` input is true. A selected image never shows a border.
-:host(.fs-file-image-picker-border) {
-  .fs-file-image-picker-placeholder {
-    border: 2px solid #ccc;
-  }
-}
-
 .fs-file-image-picker-placeholder {
   box-sizing: border-box;
   border-radius: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  // Like a missing picture: the same dark grey tile and white icon
+  background: var(--fs-file-preview-missing-color, linear-gradient(135deg, #b9bdc3, #959ba1));
 
   .image-icon {
     transform: scale(1.5);
-    color: variables.$disabled-color;
-  }
-
-  fs-file-actions {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    color: var(--fs-file-preview-missing-icon-color, #fff);
   }
 }
+
+.placeholder-actions {
+  position: absolute;
+  inset: 0;
+}
+
 // The frame is the circle's own box: the edit control is placed on it
 .frame {
   position: relative;
@@ -60,28 +50,13 @@
 // AN EDIT CONTROL IN A CUTOUT. The circle is masked away around the control's
 // spot, so the page shows through the gap whatever its colour (light or dark
 // theme), never a white ring painted on. The control is 36% of the
-// diameter, its centre on the circle's edge at the bottom-right (45 degrees:
-// 85.4% across and down), with a gap of 4.5% of the diameter around it.
+// diameter, up to 44px on a large picture, its centre on the circle's edge at the bottom-right (45 degrees:
+// 85.4% across and down), with a gap of 4.5% of the diameter, up to 6px, around it.
 :host(.fs-file-image-picker-has-edit) {
-  --fs-file-image-picker-edit-size: calc(var(--fs-file-image-picker-diameter) * 0.36);
-  --fs-file-image-picker-edit-gap: calc(var(--fs-file-image-picker-diameter) * 0.045);
+  --fs-file-image-picker-edit-size: min(var(--fs-file-image-picker-diameter) * 0.36, 44px);
+  --fs-file-image-picker-edit-gap: min(var(--fs-file-image-picker-diameter) * 0.045, 6px);
   --fs-file-image-picker-edit-cut: calc(var(--fs-file-image-picker-edit-size) / 2 + var(--fs-file-image-picker-edit-gap));
-
-  ::ng-deep .wrap {
-    -webkit-mask-image: radial-gradient(circle at 85.4% 85.4%, transparent var(--fs-file-image-picker-edit-cut), #000 calc(var(--fs-file-image-picker-edit-cut) + 0.5px));
-    mask-image: radial-gradient(circle at 85.4% 85.4%, transparent var(--fs-file-image-picker-edit-cut), #000 calc(var(--fs-file-image-picker-edit-cut) + 0.5px));
-  }
-
-  // With an edit control the empty circle looks like a missing picture: the
-  // same dark grey tile and white icon, never an outline
-  .fs-file-image-picker-placeholder {
-    border: none;
-    background: var(--fs-file-preview-missing-color, linear-gradient(135deg, #b9bdc3, #959ba1));
-
-    .image-icon {
-      color: var(--fs-file-preview-missing-icon-color, #fff);
-    }
-  }
+  --fs-file-image-picker-edit-mask: radial-gradient(circle at 85.4% 85.4%, transparent var(--fs-file-image-picker-edit-cut), #000 calc(var(--fs-file-image-picker-edit-cut) + 0.5px));
 
   .edit {
     position: absolute;
@@ -114,6 +89,28 @@
         height: calc(var(--fs-file-image-picker-edit-size) * 0.55);
         line-height: 1;
       }
+    }
+  }
+}
+
+// The picture alone is cut, never the app's own actions, which reach outside it
+:host(.fs-file-image-picker-has-edit) {
+  .fs-file-image-picker-placeholder,
+  ::ng-deep .preview-container img,
+  ::ng-deep .preview-container.missing {
+    -webkit-mask-image: var(--fs-file-image-picker-edit-mask);
+    mask-image: var(--fs-file-image-picker-edit-mask);
+  }
+}
+
+// Until the picker is hovered there is no control, and so no cutout. A touch
+// screen has no hover: the control is always there.
+@media (hover: hover) {
+  :host(.fs-file-image-picker-has-edit.fs-file-image-picker-edit-on-hover:not(:hover):not(:focus-within)) {
+    --fs-file-image-picker-edit-mask: none;
+
+    .edit {
+      opacity: 0;
     }
   }
 }

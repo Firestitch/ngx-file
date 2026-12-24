@@ -122,7 +122,17 @@ export class FileProcessor {
   private _transform(fsFile: FsFile, processConfig: FileProcessConfig): Observable<FsFile> {
     return this._transformHeic(fsFile)
       .pipe(
-        switchMap((response)=> this._transformImage(response, processConfig)),
+        switchMap((response) => {
+          if (!processConfig.transform || !response.imageProcessable) {
+            return this._transformImage(response, processConfig);
+          }
+
+          // Too small an image is refused before anyone is asked to work on it
+          return this._validate(response, processConfig)
+            .pipe(
+              switchMap(() => processConfig.transform(response)),
+            );
+        }),
       );
   }
 

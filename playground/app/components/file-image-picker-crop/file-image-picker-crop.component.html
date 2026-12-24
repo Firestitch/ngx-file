@@ -1,0 +1,90 @@
+<div class="fs-row.gap-lg.align-start">
+  <div class="fs-column.gap-sm">
+    <b>
+      Nothing yet
+    </b>
+    <fs-file-image-picker
+        [imageWidth]="500"
+        [imageHeight]="500"
+        [imageQuality]="0.8"
+        [previewDiameter]="120"
+        (select)="select($event)"
+        (error)="error($event)">
+    </fs-file-image-picker>
+    <div class="small">
+      The camera uploads, then the pencil edits the crop
+    </div>
+  </div>
+  <div class="fs-column.gap-sm">
+    <b>
+      Saved image
+    </b>
+    <fs-file-image-picker
+        [url]="savedUrl"
+        [originalUrl]="originalUrl"
+        [cropArea]="cropArea"
+        [imageWidth]="500"
+        [imageHeight]="500"
+        [imageQuality]="0.8"
+        [previewDiameter]="120"
+        (select)="select($event)"
+        (error)="error($event)">
+    </fs-file-image-picker>
+    <div class="small">
+      The original is kept, so its crop opens where it was left
+    </div>
+  </div>
+  <div class="fs-column.gap-sm">
+    <b>
+      With the app's own menu
+    </b>
+    <fs-file-image-picker
+        #menuPicker
+        [url]="initialsUrl"
+        [imageWidth]="500"
+        [imageHeight]="500"
+        [imageQuality]="0.8"
+        [previewDiameter]="120"
+        (select)="select($event)"
+        (error)="error($event)">
+      <button
+          fsFileImagePickerEdit
+          type="button"
+          aria-label="Edit avatar"
+          [fsMenuTriggerFor]="editMenu">
+        <mat-icon>edit</mat-icon>
+      </button>
+    </fs-file-image-picker>
+    <fs-menu #editMenu>
+      <ng-template
+          fs-menu-item
+          (click)="menuPicker.browse()">
+        <mat-icon>photo_camera</mat-icon>
+        Upload image
+      </ng-template>
+      <ng-template
+          fs-menu-item
+          [hidden]="!menuPicker.canCrop"
+          (click)="menuPicker.editCrop()">
+        <mat-icon>crop</mat-icon>
+        Crop
+      </ng-template>
+    </fs-menu>
+    <div class="small">
+      Initials have no Crop. A photo does
+    </div>
+  </div>
+</div>
+@if (file(); as selected) {
+  <br>
+  <b>
+    What would be uploaded
+  </b>
+  <div class="fs-row.gap-md.align-start">
+    <img
+      class="result"
+      alt="The cropped image"
+      [src]="fileUrl()">
+    <pre>{{ details() | json }}</pre>
+  </div>
+}

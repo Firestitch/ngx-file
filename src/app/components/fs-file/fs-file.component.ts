@@ -3,11 +3,11 @@ import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, On
 import { FsMessage, MessageMode } from '@firestitch/message';
 
 import { Subject, of } from 'rxjs';
-import { catchError, map, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { catchError, defaultIfEmpty, filter, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 
 import { FileProcessor } from '../../classes';
 import { FS_FILE_MODULE_CONFIG } from '../../injectors';
-import { FsFileModuleConfig } from '../../interfaces';
+import { FsFileModuleConfig, FsFileProcessConfig } from '../../interfaces';
 import { FileProcessConfig, FsFile } from '../../models';
 import { InputProcessorService } from '../../services';
 import { FsFileDragBaseComponent } from '../fs-file-drag-base/fs-file-drag-base';
@@ -36,6 +36,9 @@ export class FsFileComponent extends FsFileDragBaseComponent implements OnInit, 
   @Output() public beforeProcessing = new EventEmitter<FsFile[]>();
   @Output() public clicked = new EventEmitter();
   @Output() public declined = new EventEmitter<File[]>();
+
+  /** The imageTransform finished without an image: nothing is selected */
+  @Output() public canceled = new EventEmitter<void>();
 
   @ViewChild('fileInput', { static: true })
   public fileInput: ElementRef;
@@ -129,6 +132,12 @@ export class FsFileComponent extends FsFileDragBaseComponent implements OnInit, 
     this._processConfig.quality = value;
   }
 
+  /** Makes the image that is selected, in place of the automatic turn and shrink */
+  @Input()
+  public set imageTransform(value: FsFileProcessConfig['transform']) {
+    this._processConfig.transform = value;
+  }
+
   private _destroy$ = new Subject();
   private _processConfig = new FileProcessConfig();
 
@@ -169,7 +178,17 @@ export class FsFileComponent extends FsFileDragBaseComponent implements OnInit, 
           this.beforeProcessing.emit(files);
         }),
         switchMap((files) => {
-          return fileProcessor.processFiles(files, this._processConfig);
+          return fileProcessor.processFiles(files, this._processConfig)
+            .pipe(
+              defaultIfEmpty(null),
+            );
+        }),
+        filter((fsFiles) => {
+          if (!fsFiles) {
+            this.canceled.emit();
+          }
+
+          return !!fsFiles;
         }),
         map((fsFiles) => {
           return this.inputProcessor.multiple ? fsFiles : fsFiles[0];

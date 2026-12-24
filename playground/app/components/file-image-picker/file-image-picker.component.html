@@ -3,7 +3,6 @@
       (select)="select($event)"
       (selectUrl)="selectUrl($event)"
       (error)="error($event)"
-      [border]="false"
       [showActionOn]="'hover'">
     <ng-template
       fs-file-action
@@ -56,12 +55,14 @@
   <div>
     <fs-file-image-picker
       [style.display]="'block'"
+      [crop]="false"
       (select)="select($event)"
       (selectUrl)="selectUrl($event)"
       [imageQuality]=".8"
       [imageWidth]="500"
       [imageHeight]="500">
     </fs-file-image-picker>
+    Crop off
   </div>
   <div>
     <fs-file-image-picker

@@ -1,0 +1,132 @@
+<h1 mat-dialog-title>
+  Crop image
+</h1>
+<mat-dialog-content>
+  <div
+      #stage
+      class="stage"
+      data-fs-part="stage"
+      role="group"
+      aria-label="Image: drag or use the arrow keys to move it, plus and minus to zoom"
+      tabindex="0"
+      [class.ready]="state() === 'ready'"
+      (pointerdown)="pointerDown($event)"
+      (pointermove)="pointerMove($event)"
+      (pointerup)="pointerUp($event)"
+      (pointercancel)="pointerUp($event)"
+      (wheel)="wheel($event)"
+      (keydown)="keydown($event)">
+    @if (src()) {
+      <img
+        #image
+        class="image"
+        alt=""
+        draggable="false"
+        [src]="src()"
+        [style.width.px]="size().width * scale()"
+        [style.height.px]="size().height * scale()"
+        [style.transform]="transform()"
+        (load)="loaded()"
+        (error)="failed()">
+    }
+    @switch (state()) {
+      @case ('ready') {
+        <div
+            class="frame"
+            data-fs-part="frame"
+            [class.round]="data.round"
+            [style.width.px]="frame().width"
+            [style.height.px]="frame().height">
+        </div>
+      }
+      @case ('loading') {
+        <mat-spinner [diameter]="50"></mat-spinner>
+      }
+      @case ('error') {
+        <div
+            class="error"
+            role="alert"
+            data-fs-part="error">
+          This image could not be opened
+        </div>
+      }
+    }
+  </div>
+  <div class="tools">
+    <mat-icon class="zoom-icon">zoom_out</mat-icon>
+    <mat-slider
+        class="zoom"
+        data-fs-part="zoom"
+        [min]="1"
+        [max]="maxZoom()"
+        [step]="0.01"
+        [disabled]="state() !== 'ready' || maxZoom() === 1">
+      <!-- input, not valueChange, which waits for the slider to be let go -->
+      <input
+        #zoomInput
+        matSliderThumb
+        aria-label="Zoom"
+        [value]="view().zoom"
+        (input)="zoom(zoomInput.valueAsNumber)">
+    </mat-slider>
+    <mat-icon class="zoom-icon">zoom_in</mat-icon>
+    <button
+        mat-icon-button
+        type="button"
+        data-fs-part="rotate-left"
+        aria-label="Rotate left"
+        [matTooltip]="'Rotate left'"
+        [disabled]="state() !== 'ready'"
+        (click)="rotate(false)">
+      <mat-icon>rotate_left</mat-icon>
+    </button>
+    <button
+        mat-icon-button
+        type="button"
+        data-fs-part="rotate-right"
+        aria-label="Rotate right"
+        [matTooltip]="'Rotate right'"
+        [disabled]="state() !== 'ready'"
+        (click)="rotate(true)">
+      <mat-icon>rotate_right</mat-icon>
+    </button>
+    <button
+        mat-icon-button
+        type="button"
+        data-fs-part="reset"
+        aria-label="Reset"
+        [matTooltip]="'Reset'"
+        [disabled]="state() !== 'ready' || isReset()"
+        [disabledInteractive]="true"
+        (click)="reset()">
+      <mat-icon>undo</mat-icon>
+    </button>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button
+      mat-button
+      type="button"
+      color="primary"
+      data-fs-part="save"
+      [disabled]="state() !== 'ready' || saving()"
+      (click)="save()">
+    Save
+  </button>
+  @if (data.browse) {
+    <button
+        mat-button
+        type="button"
+        data-fs-part="browse"
+        (click)="data.browse()">
+      Change image
+    </button>
+  }
+  <button
+      mat-button
+      type="button"
+      data-fs-part="cancel"
+      [mat-dialog-close]="undefined">
+    Cancel
+  </button>
+</mat-dialog-actions>

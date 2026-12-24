@@ -18,6 +18,7 @@ import { FsFilePickerSelectDirective, FsFilePreviewActionDirective } from '../..
 import { FsFileLabelDirective } from '../../directives/fs-file-label.directive';
 import { FsFilePreviewActionDirective as FsFilePreviewActionDirective_1 } from '../../directives/fs-file-preview-action.directive';
 import { FS_FILE_MODULE_CONFIG } from '../../injectors/file-config.injector';
+import { FsFileProcessConfig } from '../../interfaces';
 import { FsFile } from '../../models/fs-file';
 import { FsFileDragBaseComponent } from '../fs-file-drag-base/fs-file-drag-base';
 import { FsFilePreviewComponent } from '../fs-file-preview/fs-file-preview.component';
@@ -80,6 +81,7 @@ export class FsFilePickerComponent
   @Input() public imageWidth;
   @Input() public imageHeight;
   @Input() public imageQuality;
+  @Input() public imageTransform: FsFileProcessConfig['transform'];
   @Input() public label;
   @Input() public showFilename = true;
   @Input() public allowDownload = false;
@@ -197,6 +199,12 @@ export class FsFilePickerComponent
     this.processing = false;
     this.file = null;
     this.onChange(null);
+    this._cdRef.markForCheck();
+  }
+
+  /** The imageTransform was canceled: the file there before stays */
+  public canceled() {
+    this.processing = false;
     this._cdRef.markForCheck();
   }
 

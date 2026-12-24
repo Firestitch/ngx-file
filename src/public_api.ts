@@ -17,7 +17,7 @@ export { FsFileImagePickerEditDirective, FsFilePickerSelectDirective } from './a
 
 export { FileClickHandler, FileClickInterceptor, FileProcessor } from './app/classes';
 export { FS_FILE_CLICK_INTERCEPTOR } from './app/injectors';
-export { FsFileProcessConfig } from './app/interfaces';
+export { FsFileCropArea, FsFileProcessConfig } from './app/interfaces';
 export { FsFileSrcPipe } from './app/pipes';
 export { InputProcessorService } from './app/services';
 

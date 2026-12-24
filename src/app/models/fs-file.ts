@@ -5,6 +5,8 @@ import { catchError, map, switchMap, tap } from 'rxjs/operators';
 
 import * as ExifReader from 'exifreader';
 
+import { FsFileCropArea } from '../interfaces/file-crop-area.interface';
+
 
 export class FsFile {
 
@@ -15,6 +17,12 @@ export class FsFile {
   public url = '';
   public size: number;
   public previewUrl: string;
+
+  /** The image as it was picked, when this is a crop of it */
+  public original: FsFile;
+
+  /** The part of the original this keeps */
+  public cropArea: FsFileCropArea;
 
   private _file: File;
   private _name: string;
