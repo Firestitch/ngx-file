@@ -179,7 +179,15 @@ export class FsFileCropDialogComponent implements OnInit {
     const image = this._image().nativeElement;
     this.size.set({ width: image.naturalWidth, height: image.naturalHeight });
 
-    this._isTransparent.set(isTransparent(image));
+    try {
+      this._isTransparent.set(isTransparent(image));
+    } catch {
+      // The browser does not let it be read, so it could not be saved either
+      this.failed();
+
+      return;
+    }
+
     this.reset();
 
     if (this.data.area) {

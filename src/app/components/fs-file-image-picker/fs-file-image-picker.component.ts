@@ -77,8 +77,8 @@ export class FsFileImagePickerComponent {
    * Opens a dialog to crop an image before it is selected, and edit its crop
    * again after. The frame has the shape of imageWidth by imageHeight, square
    * without them. The selected file is the crop: its `original` is the image
-   * as it was picked, and its `cropArea` the part of it kept. Turn it off
-   * where the image may have any shape.
+   * as it was picked, and its `cropArea` the part of it kept. An SVG becomes a
+   * PNG. Turn it off where the image may have any shape, or stays an SVG.
    */
   @Input() public crop = true;
 

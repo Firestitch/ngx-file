@@ -172,6 +172,11 @@ export class FsFile {
           return of({ width: 0, height: 0 });
         }),
         switchMap((dims) => {
+          // An SVG has no EXIF, and reading it for one only logs an error
+          if (this.typeSvg) {
+            return of({ ...dims, exif: null });
+          }
+
           return from(ExifReader.load(this.file))
             .pipe(
               map((exif) => {

@@ -3,6 +3,7 @@ import { loadJs } from '@firestitch/common';
 import { forkJoin, from, Observable, of, throwError } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 
+import { sizeSvg } from '../helpers/size-svg';
 import { FsFileProcessConfig } from '../interfaces';
 import { FileProcessConfig, FsFile } from '../models';
 
@@ -119,18 +120,28 @@ export class FileProcessor {
     return of(fsFile);
   }
 
+  private _transformSvg(fsFile: FsFile): Observable<FsFile> {
+    return fsFile.typeSvg ?
+      from(sizeSvg(fsFile.file))
+        .pipe(
+          map((file) => new FsFile(file)),
+        ) :
+      of(fsFile);
+  }
+
   private _transform(fsFile: FsFile, processConfig: FileProcessConfig): Observable<FsFile> {
     return this._transformHeic(fsFile)
       .pipe(
         switchMap((response) => {
-          if (!processConfig.transform || !response.imageProcessable) {
+          if (!processConfig.transform || !response.typeImage) {
             return this._transformImage(response, processConfig);
           }
 
           // Too small an image is refused before anyone is asked to work on it
-          return this._validate(response, processConfig)
+          return this._transformSvg(response)
             .pipe(
-              switchMap(() => processConfig.transform(response)),
+              switchMap((image) => this._validate(image, processConfig)),
+              switchMap((image) => processConfig.transform(image)),
             );
         }),
       );

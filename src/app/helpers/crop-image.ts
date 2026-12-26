@@ -12,7 +12,7 @@ const maxCanvasSide = 4096;
 /**
  * Cuts the area out of the image, on its background, shrunk to fit maxWidth and
  * maxHeight. The file keeps the original's type where the browser can write it
- * and it can hold what is transparent, else is a PNG.
+ * and it can hold what is transparent, else is a PNG: what an SVG becomes.
  */
 export function cropImage(
   image: HTMLImageElement,
@@ -21,8 +21,10 @@ export function cropImage(
   options: { maxWidth?: number; maxHeight?: number; quality?: number } = {},
 ): Observable<FsFile> {
   return new Observable<FsFile>((observer) => {
+    // An SVG is as sharp drawn larger, so a small part of one still fills the size asked for
+    const maxScale = original.typeSvg && (options.maxWidth || options.maxHeight) ? Infinity : 1;
     const scale = Math.min(
-      1,
+      maxScale,
       (options.maxWidth || maxCanvasSide) / area.width,
       (options.maxHeight || maxCanvasSide) / area.height,
     );
