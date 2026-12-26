@@ -6,19 +6,23 @@ import {
 
 import { MatButton, MatIconButton } from '@angular/material/button';
 import {
-  MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle,
+  MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { MatTooltip } from '@angular/material/tooltip';
 
+import { DialogComponent as FsColorPickerDialogComponent } from '@firestitch/colorpicker';
+
 import { Observable } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import {
-  CropView, Size, areaToView, clampView, cropImage, getCoverSize, getMaxZoom, getTurnedSize, viewToArea,
+  CropView, Size, areaToView, clampView, cropImage, getContainZoom, getCoverSize, getMaxZoom, getMinZoom,
+  getTurnedSize, isNearlyWhite, isPastImage, isTransparent, viewToArea,
 } from '../../helpers';
 import { FsFileCropArea } from '../../interfaces';
 import { FsFile } from '../../models/fs-file';
@@ -32,7 +36,7 @@ export interface FsFileCropDialogData {
   /** Where it was cropped before, null for a new image */
   area?: FsFileCropArea;
   aspectRatio: number;
-  /** Shades the frame's corners, for an image shown in a circle */
+  /** A round frame, for an image shown in a circle. The file keeps its corners. */
   round: boolean;
   minWidth?: number;
   minHeight?: number;
@@ -45,12 +49,14 @@ export interface FsFileCropDialogData {
 
 const keyPan = 10;
 const keyZoom = 1.1;
-const frameMargin = 24;
+const white = '#FFFFFF';
+const transparent = '#FFFFFF00';
 
 /**
  * Crops an image to the frame: drag to move it, zoom with the slider, the
- * wheel or a pinch, and turn it a quarter at a time. The image always fills
- * the frame. Closes with the cropped FsFile, or nothing when canceled.
+ * wheel or a pinch, and turn it a quarter at a time. Zoomed out past its edges,
+ * the image is set on a background: a color, or transparent. Closes with the
+ * cropped FsFile, or nothing when canceled.
  */
 @Component({
   templateUrl: './fs-file-crop-dialog.component.html',
@@ -89,15 +95,8 @@ export class FsFileCropDialogComponent implements OnInit {
   public readonly cover = computed(() => getCoverSize(this.turned(), this.data.aspectRatio));
   public readonly maxZoom = computed(() => getMaxZoom(this.cover(), this.data.minWidth, this.data.minHeight));
 
-  /** The frame on the screen, the largest of its shape the stage has room for */
-  public readonly frame = computed<Size>(() => {
-    const stage = this._stageSize();
-
-    return getCoverSize({
-      width: Math.max(1, stage.width - (frameMargin * 2)),
-      height: Math.max(1, stage.height - (frameMargin * 2)),
-    }, this.data.aspectRatio);
-  });
+  /** The frame on the screen: the stage has its shape, and a margin around it */
+  public readonly frame = computed<Size>(() => getCoverSize(this._stageSize(), this.data.aspectRatio));
 
   /** Screen pixels to one of the image's */
   public readonly scale = computed(() => this.frame().width * this.view().zoom / this.cover().width);
@@ -110,17 +109,65 @@ export class FsFileCropDialogComponent implements OnInit {
     return `translate(-50%, -50%) translate(${left}px, ${top}px) rotate(${rotate}deg)`;
   });
 
+  /**
+   * The slider's scale is the zoom's logarithm: a step anywhere on it zooms by
+   * the same share, so zooming out has as much of the slider as zooming in.
+   */
+  public readonly slider = computed(() => ({
+    min: Math.log(getMinZoom(this.turned(), this.cover())),
+    max: Math.log(this.maxZoom()),
+    value: Math.log(this.view().zoom),
+  }));
+
+  /** The color behind the image, null for transparent */
+  public readonly background = signal<string>(null);
+
+  /** Whether the color's button would be lost on the white dialog, and so has an outline */
+  public readonly isLightBackground = computed(() => {
+    const [red, green, blue] = (this.background()?.match(/[\da-f]{2}/gi) || [])
+      .map((part) => parseInt(part, 16));
+
+    return isNearlyWhite(red, green, blue);
+  });
+
+  /** Whether any background shows, which is when there is one to choose */
+  public readonly hasBackground = computed(() => {
+    return this.state() === 'ready' && (this._isTransparent() || isPastImage(this._area(), this.turned()));
+  });
+
   public readonly isReset = computed(() => {
     const { x, y, zoom, rotate } = this.view();
+    const opening = this._openingView();
 
-    return x === .5 && y === .5 && zoom === 1 && rotate === 0;
+    return x === opening.x && y === opening.y && zoom === opening.zoom && rotate === opening.rotate &&
+      this.background() === this._openingBackground();
   });
+
+  private readonly _area = computed<FsFileCropArea>(() => ({
+    ...viewToArea(this.view(), this.turned(), this.cover()),
+    background: this.background(),
+  }));
+
+  private readonly _isTransparent = signal(false);
+
+  /** A photo fills the frame. A logo or a cutout, whose edges cannot be seen, is shown whole. */
+  private readonly _openingView = computed<CropView>(() => ({
+    x: .5,
+    y: .5,
+    zoom: this._isTransparent() ?
+      getContainZoom(this.size(), getCoverSize(this.size(), this.data.aspectRatio)) :
+      1,
+    rotate: 0,
+  }));
+
+  private readonly _openingBackground = computed(() => this._isTransparent() ? null : white);
 
   private readonly _stage = viewChild<ElementRef<HTMLElement>>('stage');
   private readonly _image = viewChild<ElementRef<HTMLImageElement>>('image');
   private readonly _stageSize = signal<Size>({ width: 1, height: 1 });
   private _pointers = new Map<number, { x: number; y: number }>();
   private _dialogRef = inject<MatDialogRef<FsFileCropDialogComponent, FsFile>>(MatDialogRef);
+  private _dialog = inject(MatDialog);
   private _destroyRef = inject(DestroyRef);
 
   public ngOnInit(): void {
@@ -132,7 +179,11 @@ export class FsFileCropDialogComponent implements OnInit {
     const image = this._image().nativeElement;
     this.size.set({ width: image.naturalWidth, height: image.naturalHeight });
 
+    this._isTransparent.set(isTransparent(image));
+    this.reset();
+
     if (this.data.area) {
+      this.background.set(this.data.area.background ?? null);
       const turned = getTurnedSize(this.size(), this.data.area.rotate);
       this._setView(areaToView(this.data.area, turned, getCoverSize(turned, this.data.aspectRatio)));
     }
@@ -201,6 +252,13 @@ export class FsFileCropDialogComponent implements OnInit {
     }
   }
 
+  /** What a screen reader says for the slider: the zoom, not its logarithm */
+  public zoomLabel = (value: number): string => `${Math.round(Math.exp(value) * 100)}%`;
+
+  public slide(value: number): void {
+    this.zoom(Math.exp(value));
+  }
+
   public zoom(zoom: number): void {
     this._setView({ ...this.view(), zoom });
   }
@@ -218,7 +276,23 @@ export class FsFileCropDialogComponent implements OnInit {
   }
 
   public reset(): void {
-    this._setView({ x: .5, y: .5, zoom: 1, rotate: 0 });
+    this._setView(this._openingView());
+    this.background.set(this._openingBackground());
+  }
+
+  /** Transparent is a color with no opacity in the picker, where Clear sets it too */
+  public pickBackground(): void {
+    this._dialog.open(FsColorPickerDialogComponent, {
+      data: { color: this.background() || transparent, showClear: true },
+      minWidth: 'auto',
+      panelClass: 'fs-color-picker-dialog-container',
+    })
+      .afterClosed()
+      .pipe(
+        filter((color: string | null | undefined) => color !== undefined),
+        takeUntilDestroyed(this._destroyRef),
+      )
+      .subscribe((color) => this.background.set(/^#.{6}00$/.test(color || '') ? null : color));
   }
 
   public save(): void {
@@ -227,7 +301,7 @@ export class FsFileCropDialogComponent implements OnInit {
     cropImage(
       this._image().nativeElement,
       this.data.file,
-      viewToArea(this.view(), this.turned(), this.cover()),
+      this._area(),
       {
         maxWidth: this.data.maxWidth,
         maxHeight: this.data.maxHeight,

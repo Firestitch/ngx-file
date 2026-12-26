@@ -1,9 +1,26 @@
+// The chosen color over a checkerboard, which shows where it is transparent
+@mixin background($size) {
+  $color: var(--fs-file-crop-background, transparent);
+
+  background:
+    linear-gradient(#{$color}, #{$color}),
+    repeating-conic-gradient(#d5d5d5 0% 25%, #fff 0% 50%) 50% / #{$size} #{$size};
+}
+
+// The frame's shape, with a margin that shows what the crop leaves out
 .stage {
+  $margin: 24px;
+
   position: relative;
+  box-sizing: content-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: min(400px, 50vh);
+  // As tall as leaves the controls in view, without the dialog scrolling
+  width: min(100% - #{$margin * 2}, max(140px, 65vh - 155px) * var(--fs-file-crop-ratio));
+  aspect-ratio: var(--fs-file-crop-ratio);
+  margin: 0 auto;
+  padding: $margin;
   overflow: hidden;
   border-radius: 8px;
   background: #1b1b1b;
@@ -29,6 +46,15 @@
   }
 }
 
+// All of the stage, not only the frame: a second box around the frame would look like another edge
+.background {
+  @include background(20px);
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .image {
   position: absolute;
   top: 50%;
@@ -47,17 +73,9 @@
   box-shadow: 0 0 0 9999px rgb(0 0 0 / 60%);
   pointer-events: none;
 
-  // The crop is square, and is shown in a circle: only the corners are shaded lighter
+  // The crop is a square shown in a circle, so the circle is what is framed
   &.round {
-    overflow: hidden;
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      box-shadow: 0 0 0 9999px rgb(0 0 0 / 40%);
-    }
+    border-radius: 50%;
   }
 }
 
@@ -84,5 +102,29 @@
   // On a phone the slider needs their room
   @media (max-width: 599px) {
     display: none;
+  }
+}
+
+.background-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &[aria-disabled='true'] .swatch {
+    opacity: .5;
+  }
+}
+
+.swatch {
+  @include background(10px);
+
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+
+  // Dark enough to show while the button is disabled, and faded
+  &.outlined {
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 45%);
   }
 }

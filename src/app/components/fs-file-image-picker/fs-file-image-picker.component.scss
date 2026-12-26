@@ -45,6 +45,20 @@
 // The frame is the circle's own box: the edit control is placed on it
 .frame {
   position: relative;
+
+  // A picture as light as the page has no edge of its own: a light grey one,
+  // cut around the edit control as the picture is
+  &.outlined::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--fs-file-image-picker-border-color, rgb(0 0 0 / 12%));
+    border-radius: 50%;
+    pointer-events: none;
+    -webkit-mask-image: var(--fs-file-image-picker-edit-mask, none);
+    mask-image: var(--fs-file-image-picker-edit-mask, none);
+  }
 }
 
 // AN EDIT CONTROL IN A CUTOUT. The circle is masked away around the control's

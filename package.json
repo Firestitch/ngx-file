@@ -45,6 +45,7 @@
     "@firestitch/autocomplete": "^18.0.8",
     "@firestitch/autocomplete-chips": "^18.0.116",
     "@firestitch/clear": "^18.0.18",
+    "@firestitch/colorpicker": "^18.0.12",
     "@firestitch/common": "^18.0.18",
     "@firestitch/component-tools": "^18.0.19",
     "@firestitch/core": "^18.0.1",

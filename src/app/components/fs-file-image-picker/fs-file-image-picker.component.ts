@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, ContentChildren, DestroyRef, EventEmitter, HostBinding, Input, Output, QueryList, TemplateRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, ContentChildren, DestroyRef, ElementRef, EventEmitter, HostBinding, Input, Output, QueryList, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FsFileHintDirective, FsFileImagePickerEditDirective, FsFileLabelDirective, FsFilePreviewActionDirective } from '../../directives';
 import { FsFilePickerSelectDirective } from '../../directives/fs-file-picker-select.directive';
 import { FsFilePreviewActionDirective as FsFilePreviewActionDirective_1 } from '../../directives/fs-file-preview-action.directive';
+import { hasLightEdge } from '../../helpers';
 import { FsFileCropArea } from '../../interfaces';
 import { FsFile } from '../../models/fs-file';
 import { FsFileActionsComponent } from '../fs-file-actions/fs-file-actions.component';
@@ -100,11 +101,22 @@ export class FsFileImagePickerComponent {
   public preview: string;
   public processing = false;
 
+  /**
+   * Whether the image has a light grey outline: its edge is nearly white, or
+   * the browser does not let it be read. The outline barely shows on a darker one.
+   */
+  public readonly outlined = signal(false);
+
   private _previousFile: FsFile;
   private _dialog = inject(MatDialog);
   private _cdRef = inject(ChangeDetectorRef);
   private _destroyRef = inject(DestroyRef);
+  private _el = inject<ElementRef<HTMLElement>>(ElementRef);
   private _cropDialogRef: MatDialogRef<FsFileCropDialogComponent, FsFile>;
+
+  constructor() {
+    this._listenImage();
+  }
 
   public get file(): FsFile {
     return this._file;
@@ -200,6 +212,21 @@ export class FsFileImagePickerComponent {
         autoFocus: false,
       });
     }
+  }
+
+  /** The preview's image is drawn by a component inside: its load event, which does not bubble, is captured */
+  private _listenImage(): void {
+    const update = ({ type, target }: Event): void => {
+      if (target instanceof HTMLImageElement) {
+        // A 1x1 pixel stands in for an image that is missing, which has its own tile
+        const hasImage = type === 'load' && target.naturalWidth > 1 && target.naturalHeight > 1;
+        this.outlined.set(hasImage && hasLightEdge(target) !== false);
+      }
+    };
+
+    ['load', 'error'].forEach((type) => {
+      this._el.nativeElement.addEventListener(type, update, true);
+    });
   }
 
   private _getCropDialog(): Observable<FsFile> {

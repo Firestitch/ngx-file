@@ -10,12 +10,19 @@
       aria-label="Image: drag or use the arrow keys to move it, plus and minus to zoom"
       tabindex="0"
       [class.ready]="state() === 'ready'"
+      [style.--fs-file-crop-ratio]="data.aspectRatio"
+      [style.--fs-file-crop-background]="background()"
       (pointerdown)="pointerDown($event)"
       (pointermove)="pointerMove($event)"
       (pointerup)="pointerUp($event)"
       (pointercancel)="pointerUp($event)"
       (wheel)="wheel($event)"
       (keydown)="keydown($event)">
+    @if (state() === 'ready') {
+      <div
+          class="background">
+      </div>
+    }
     @if (src()) {
       <img
         #image
@@ -57,17 +64,18 @@
     <mat-slider
         class="zoom"
         data-fs-part="zoom"
-        [min]="1"
-        [max]="maxZoom()"
+        [min]="slider().min"
+        [max]="slider().max"
         [step]="0.01"
-        [disabled]="state() !== 'ready' || maxZoom() === 1">
+        [displayWith]="zoomLabel"
+        [disabled]="state() !== 'ready'">
       <!-- input, not valueChange, which waits for the slider to be let go -->
       <input
         #zoomInput
         matSliderThumb
         aria-label="Zoom"
-        [value]="view().zoom"
-        (input)="zoom(zoomInput.valueAsNumber)">
+        [value]="slider().value"
+        (input)="slide(zoomInput.valueAsNumber)">
     </mat-slider>
     <mat-icon class="zoom-icon">zoom_in</mat-icon>
     <button
@@ -89,6 +97,22 @@
         [disabled]="state() !== 'ready'"
         (click)="rotate(true)">
       <mat-icon>rotate_right</mat-icon>
+    </button>
+    <button
+        mat-icon-button
+        type="button"
+        class="background-button"
+        data-fs-part="background"
+        aria-label="Background color"
+        [matTooltip]="'Background color'"
+        [disabled]="!hasBackground()"
+        [disabledInteractive]="true"
+        [style.--fs-file-crop-background]="background()"
+        (click)="pickBackground()">
+      <span
+          class="swatch"
+          [class.outlined]="isLightBackground()">
+      </span>
     </button>
     <button
         mat-icon-button
